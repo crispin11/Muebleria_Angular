@@ -1,0 +1,63 @@
+<div class="container-fluid p-4">
+    <h1 class="mb-4">Dashboard</h1>
+
+    <!-- Resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Clientes</h5>
+                    <h3 class="text-primary"></h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Ventas</h5>
+                    <h3 class="text-success">S/ </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Productos</h5>
+                    <h3 class="text-warning"></h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Compras</h5>
+                    <h3 class="text-danger">S/ </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12 p-2">
+        <table class="table mt-2 table-bordered">
+          <thead class="table-primary">
+            <tr>
+              <th>Total Cliente</th>
+              <th>Total Ventas</th>
+              <th>Total Productos</th>
+              <th>Total Compras</th>
+
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of list">
+              <td>{{item.totalClientes}}</td>
+              <td>{{item.totalVentas}}</td>
+              <td>{{item.totalProductos}}</td>
+              <td> {{item.totalCompras}}</td>
+          
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    
+</div>
