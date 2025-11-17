@@ -1,0 +1,109 @@
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container-fluid">
+    <h1>
+      <i class="fas fa-list-alt"></i>
+      Detalles de Ventas
+    </h1>
+    <p>Visualiza el detalle completo de todas las ventas realizadas</p>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <!-- Estadísticas -->
+  <div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card">
+        <div class="position-relative">
+          <h3>{{listDetalleVenta.length}}</h3>
+          <p>Total Registros</p>
+          <i class="fas fa-list-alt stats-icon text-primary"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card success">
+        <div class="position-relative">
+          <h3>{{getProductosVendidos()}}</h3>
+          <p>Productos Vendidos</p>
+          <i class="fas fa-box-open stats-icon text-success"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card info">
+        <div class="position-relative">
+          <h3>S/. {{getTotalVendido() | number:'1.2-2'}}</h3>
+          <p>Total Vendido</p>
+          <i class="fas fa-dollar-sign stats-icon text-info"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card warning">
+        <div class="position-relative">
+          <h3>{{getDetallesActivos()}}</h3>
+          <p>Detalles Activos</p>
+          <i class="fas fa-check-circle stats-icon text-warning"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de Acción -->
+  <div class="search-box">
+    <div class="row align-items-center">
+      <div class="col-12 text-end">
+        <button class="btn btn-secondary" (click)="list()">
+          <i class="fas fa-sync-alt me-2"></i>Actualizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Detalles de Venta -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table id="detalleVentaTable" class="table table-hover" style="width:100%">
+          <thead>
+            <tr >
+              <th style="color: white;">ID</th>
+              <th style="color: white;">Venta</th>
+              <th style="color: white;">Producto</th>
+              <th style="color: white;">Cantidad</th>
+              <th style="color: white;">Precio Unit.</th>
+              <th style="color: white;">Subtotal</th>
+              <th style="color: white;">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of listDetalleVenta">
+              <td><strong>#{{item.id}}</strong></td>
+              <td>Venta #{{item.venta}}</td>
+              <td>{{item.producto}}</td>
+              <td class="text-center">
+                <span class="badge bg-info">{{item.cantidad}}</span>
+              </td>
+              <td>S/. {{item.precioUnitario | number:'1.2-2'}}</td>
+              <td><strong>S/. {{item.subtotal | number:'1.2-2'}}</strong></td>
+              <td>
+                <span [class]="item.estado ? 'badge bg-success' : 'badge bg-danger'">
+                  <i [class]="item.estado ? 'fas fa-check-circle me-1' : 'fas fa-times-circle me-1'"></i>
+                  {{item.estado ? 'Activo' : 'Inactivo'}}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-primary">
+              <th colspan="5" class="text-end">TOTALES:</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

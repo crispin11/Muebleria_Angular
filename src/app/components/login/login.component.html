@@ -1,0 +1,71 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">
+        <i class="fas fa-lock"></i>
+      </div>
+      <h3 class="login-title">Iniciar Sesión</h3>
+      <p class="login-subtitle">Ingresa tus credenciales para continuar</p>
+    </div>
+
+    <div class="login-body">
+      <!-- Mensaje de error -->
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ errorMessage }}</span>
+        <button class="alert-close" (click)="errorMessage = ''" type="button">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <form #loginForm="ngForm">
+        <!-- Correo -->
+        <div class="form-group">
+          <label for="email" class="form-label">Correo electrónico</label>
+          <div class="input-icon">
+            <i class="fas fa-envelope"></i>
+            <input 
+              [(ngModel)]="correo" 
+              type="email" 
+              class="form-control" 
+              id="email" 
+              name="email" 
+              placeholder="ejemplo@correo.com" 
+              [disabled]="loading"
+              required>
+          </div>
+        </div>
+        
+        <!-- Contraseña -->
+        <div class="form-group">
+          <label for="password" class="form-label">Contraseña</label>
+          <div class="input-icon">
+            <i class="fas fa-key"></i>
+            <input 
+              [(ngModel)]="password" 
+              type="password" 
+              class="form-control" 
+              id="password" 
+              name="password" 
+              placeholder="Ingresa tu contraseña"
+              [disabled]="loading"
+              required>
+          </div>
+        </div>
+        
+        <!-- Botón de Login -->
+        <button 
+          type="button" 
+          class="btn-login" 
+          (click)="login()"
+          [disabled]="loading">
+          <span *ngIf="!loading">Iniciar Sesión</span>
+          <span *ngIf="loading" class="btn-loading">
+            <span class="spinner"></span>
+            Iniciando...
+          </span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

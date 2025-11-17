@@ -1,0 +1,172 @@
+<div class="tipo-producto-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>
+      <i class="fas fa-tags"></i>
+      Gestión de Tipos de Producto
+    </h1>
+    <p>Administra las categorías y tipos de productos disponibles</p>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="row">
+    <div class="col-lg-4 col-md-6">
+      <div class="stats-card primary">
+        <div class="stats-content">
+          <div class="stats-info">
+            <h3>{{listTipo.length}}</h3>
+            <p>Total Tipos</p>
+          </div>
+          <div class="stats-icon">
+            <i class="fas fa-tags"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="stats-card success">
+        <div class="stats-content">
+          <div class="stats-info">
+            <h3>{{getTiposActivos()}}</h3>
+            <p>Tipos Activos</p>
+          </div>
+          <div class="stats-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="stats-card danger">
+        <div class="stats-content">
+          <div class="stats-info">
+            <h3>{{getTiposInactivos()}}</h3>
+            <p>Tipos Inactivos</p>
+          </div>
+          <div class="stats-icon">
+            <i class="fas fa-times-circle"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de Acción -->
+  <div class="action-bar">
+    <button class="btn-minimal btn-success-minimal" data-bs-toggle="modal" data-bs-target="#tipoProductoModal" (click)="newRol()">
+      <i class="fas fa-plus"></i>Nuevo Tipo
+    </button>
+    <button class="btn-minimal btn-secondary-minimal" (click)="list()">
+      <i class="fas fa-sync-alt"></i>Actualizar
+    </button>
+  </div>
+
+  <!-- Tabla de Tipos de Producto -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table id="tipoProductoTable" class="table table-minimal">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of listTipo">
+            <td><strong>#{{item.id}}</strong></td>
+            <td><strong>{{item.nombre}}</strong></td>
+            <td>
+              <span [class]="item.estado ? 'badge-minimal badge-success-minimal' : 'badge-minimal badge-danger-minimal'">
+                <i [class]="item.estado ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+                {{item.estado ? 'Activo' : 'Inactivo'}}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button 
+                  type="button" 
+                  class="btn-action btn-edit" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#tipoProductoModal" 
+                  (click)="selectItem(item)"
+                  title="Editar">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button 
+                  type="button" 
+                  class="btn-action btn-delete" 
+                  (click)="delete(item.id)"
+                  title="Eliminar">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Tipo Producto -->
+<div class="modal fade" id="tipoProductoModal" tabindex="-1" aria-labelledby="tipoProductoModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tipoProductoModalLabel">
+          <i [class]="!isUpdate ? 'fas fa-plus-circle me-2' : 'fas fa-edit me-2'"></i>
+          {{!isUpdate ? 'Nuevo Tipo de Producto' : 'Editar Tipo de Producto'}}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="formTipo">
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="fas fa-hashtag"></i>ID
+            </label>
+            <input type="text" class="form-control" formControlName="id" [readonly]="isUpdate">
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="fas fa-tag"></i>Nombre <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Muebles">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="fas fa-toggle-on"></i>Estado
+            </label>
+            <select class="form-select" formControlName="estado">
+              <option [value]="true">Activo</option>
+              <option [value]="false">Inactivo</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cerrar
+        </button>
+        <button 
+          *ngIf="!isUpdate" 
+          type="button" 
+          class="btn btn-success" 
+          (click)="save()">
+          <i class="fas fa-save me-2"></i>Guardar
+        </button>
+        <button 
+          *ngIf="isUpdate" 
+          type="button" 
+          class="btn btn-warning" 
+          (click)="update()">
+          <i class="fas fa-sync-alt me-2"></i>Actualizar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

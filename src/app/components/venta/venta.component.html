@@ -1,0 +1,372 @@
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container-fluid">
+    <h1>
+      <i class="fas fa-shopping-cart"></i>
+      Gestión de Ventas
+    </h1>
+    <p>Administra y registra las ventas del sistema</p>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <!-- Estadísticas -->
+  <div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card">
+        <div class="position-relative">
+          <h3>{{listVenta.length}}</h3>
+          <p>Total Ventas</p>
+          <i class="fas fa-shopping-cart stats-icon text-primary"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card success">
+        <div class="position-relative">
+          <h3>{{getVentasHoy()}}</h3>
+          <p>Ventas Hoy</p>
+          <i class="fas fa-calendar-day stats-icon text-success"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card info">
+        <div class="position-relative">
+          <h3>S/. {{getTotalVentas() | number:'1.2-2'}}</h3>
+          <p>Total Ingresos</p>
+          <i class="fas fa-dollar-sign stats-icon text-info"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card warning">
+        <div class="position-relative">
+          <h3>{{listCliente.length}}</h3>
+          <p>Clientes</p>
+          <i class="fas fa-users stats-icon text-warning"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de Acción -->
+  <div class="search-box">
+    <div class="row align-items-center">
+      <div class="col-12 text-end">
+        <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#ventaModal" (click)="newVenta()">
+          <i class="fas fa-plus me-2"></i>Nueva Venta
+        </button>
+        <button class="btn btn-secondary" (click)="list()">
+          <i class="fas fa-sync-alt me-2"></i>Actualizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Ventas -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table id="ventaTable" class="table table-hover" style="width:100%">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Usuario</th>
+              <th>Método Pago</th>
+              <th>Fecha</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of listVenta">
+              <td><strong>#{{item.id}}</strong></td>
+              <td>{{item.cliente}}</td>
+              <td>{{item.usuario}}</td>
+              <td>{{item.metodoPago}}</td>
+              <td>{{item.fecha | date:'dd/MM/yyyy HH:mm'}}</td>
+              <td><strong>S/. {{item.total | number:'1.2-2'}}</strong></td>
+              <td>
+                <span [class]="item.estado ? 'badge bg-success' : 'badge bg-danger'">
+                  <i [class]="item.estado ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+                  {{item.estado ? 'Activo' : 'Inactivo'}}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button 
+                    type="button" 
+                    class="btn btn-info btn-sm" 
+                    (click)="verDetalles(item)"
+                    title="Ver detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Detalles de Venta -->
+<div class="modal fade" id="detalleModal" tabindex="-1" aria-labelledby="detalleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detalleModalLabel">
+          <i class="fas fa-file-invoice me-2"></i>
+          Detalles de la Venta #{{ventaSeleccionada?.id}}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" *ngIf="ventaSeleccionada">
+        <!-- Información General -->
+        <div class="detalle-section">
+          <h6 class="detalle-section-title">
+            <i class="fas fa-info-circle me-2"></i>Información General
+          </h6>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="detalle-item">
+                <span class="detalle-label"><i class="fas fa-hashtag me-2"></i>ID de Venta:</span>
+                <span class="detalle-value">#{{ventaSeleccionada.id}}</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="detalle-item">
+                <span class="detalle-label"><i class="fas fa-calendar me-2"></i>Fecha:</span>
+                <span class="detalle-value">{{ventaSeleccionada.fecha | date:'dd/MM/yyyy HH:mm'}}</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="detalle-item">
+                <span class="detalle-label"><i class="fas fa-user me-2"></i>Cliente:</span>
+                <span class="detalle-value">{{ventaSeleccionada.cliente}}</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="detalle-item">
+                <span class="detalle-label"><i class="fas fa-user-tie me-2"></i>Usuario:</span>
+                <span class="detalle-value">{{ventaSeleccionada.usuario}}</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="detalle-item">
+                <span class="detalle-label"><i class="fas fa-credit-card me-2"></i>Método de Pago:</span>
+                <span class="detalle-value">{{ventaSeleccionada.metodoPago}}</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="detalle-item">
+                <span class="detalle-label"><i class="fas fa-toggle-on me-2"></i>Estado:</span>
+                <span [class]="ventaSeleccionada.estado ? 'badge bg-success' : 'badge bg-danger'">
+                  <i [class]="ventaSeleccionada.estado ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+                  {{ventaSeleccionada.estado ? 'Activo' : 'Inactivo'}}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Productos -->
+        <div class="detalle-section">
+          <h6 class="detalle-section-title">
+            <i class="fas fa-box me-2"></i>Productos
+          </h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th class="text-center">Cantidad</th>
+                  <th class="text-end">Precio Unit.</th>
+                  <th class="text-end">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let detalle of detallesVentaSeleccionada">
+                  <td>{{detalle.producto}}</td>
+                  <td class="text-center"><strong>{{detalle.cantidad}}</strong></td>
+                  <td class="text-end">S/. {{detalle.precioUnitario | number:'1.2-2'}}</td>
+                  <td class="text-end"><strong>S/. {{detalle.subtotal | number:'1.2-2'}}</strong></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="table-primary">
+                  <td colspan="3" class="text-end"><strong>TOTAL:</strong></td>
+                  <td class="text-end"><strong class="total-amount">S/. {{ventaSeleccionada.total | number:'1.2-2'}}</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="detalle-section">
+          <div class="resumen-card">
+            <div class="resumen-item">
+              <span class="resumen-label">Total de Productos:</span>
+              <span class="resumen-value">{{getTotalProductos()}} items</span>
+            </div>
+            <div class="resumen-item">
+              <span class="resumen-label">Total a Pagar:</span>
+              <span class="resumen-value total-final">S/. {{ventaSeleccionada.total | number:'1.2-2'}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cerrar
+        </button>
+        <button type="button" class="btn btn-primary" (click)="imprimirDetalle()">
+          <i class="fas fa-print me-2"></i>Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Venta -->
+<div class="modal fade" id="ventaModal" tabindex="-1" aria-labelledby="ventaModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ventaModalLabel">
+          <i class="fas fa-plus-circle me-2"></i>
+          Nueva Venta
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="formVenta">
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label class="form-label">
+                <i class="fas fa-user me-2"></i>Cliente <span class="text-danger">*</span>
+              </label>
+              <select class="form-select" formControlName="clienteId">
+                <option [value]="null" disabled>Seleccione un cliente</option>
+                <option *ngFor="let cliente of listCliente" [value]="cliente.id">
+                  {{cliente.nombre}}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">
+                <i class="fas fa-user-tie me-2"></i>Usuario <span class="text-danger">*</span>
+              </label>
+              <select class="form-select" formControlName="usuarioId">
+                <option [value]="null" disabled>Seleccione un usuario</option>
+                <option *ngFor="let usuario of listUsuario" [value]="usuario.id">
+                  {{usuario.nombre}}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">
+                <i class="fas fa-credit-card me-2"></i>Método Pago <span class="text-danger">*</span>
+              </label>
+              <select class="form-select" formControlName="metodoPagoId">
+                <option [value]="null" disabled>Seleccione método</option>
+                <option *ngFor="let metodo of listMetodoPago" [value]="metodo.id">
+                  {{metodo.nombre}}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">
+                <i class="fas fa-calendar me-2"></i>Fecha <span class="text-danger">*</span>
+              </label>
+              <input type="datetime-local" class="form-control" formControlName="fecha">
+            </div>
+          </div>
+
+          <hr>
+          
+          <!-- Agregar Productos -->
+          <h6 class="mb-3"><i class="fas fa-box me-2"></i>Agregar Productos</h6>
+          <form [formGroup]="formDetalleVenta">
+            <div class="row align-items-end">
+              <div class="col-md-5 mb-3">
+                <label class="form-label">Producto</label>
+                <select class="form-select" formControlName="productoId" (change)="onProductoChange()">
+                  <option [value]="null" disabled>Seleccione un producto</option>
+                  <option *ngFor="let producto of listProducto" [value]="producto.id">
+                    {{producto.nombre}} - Stock: {{producto.cantidad}}
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-2 mb-3">
+                <label class="form-label">Cantidad</label>
+                <input type="number" class="form-control" formControlName="cantidad" min="1">
+              </div>
+              <div class="col-md-3 mb-3">
+                <label class="form-label">Precio Unitario</label>
+                <input type="number" class="form-control" formControlName="precioUnitario" step="0.01" readonly>
+              </div>
+              <div class="col-md-2 mb-3">
+                <button type="button" class="btn btn-primary w-100" (click)="agregarDetalle()">
+                  <i class="fas fa-plus me-2"></i>Agregar
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Tabla de Productos Agregados -->
+          <div class="table-responsive" *ngIf="detallesVenta.length > 0">
+            <table class="table table-bordered table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th class="text-center">Cantidad</th>
+                  <th class="text-end">Precio Unit.</th>
+                  <th class="text-end">Subtotal</th>
+                  <th class="text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let detalle of detallesVenta; let i = index">
+                  <td>{{detalle.producto.nombre}}</td>
+                  <td class="text-center">{{detalle.cantidad}}</td>
+                  <td class="text-end">S/. {{detalle.precioUnitario | number:'1.2-2'}}</td>
+                  <td class="text-end"><strong>S/. {{detalle.subtotal | number:'1.2-2'}}</strong></td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-danger btn-sm" (click)="eliminarDetalle(i)">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="table-primary">
+                  <td colspan="3" class="text-end"><strong>TOTAL:</strong></td>
+                  <td class="text-end"><strong>S/. {{formVenta.get('total')?.value | number:'1.2-2'}}</strong></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cerrar
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-success" 
+          (click)="save()"
+          [disabled]="detallesVenta.length === 0">
+          <i class="fas fa-save me-2"></i>Guardar Venta
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

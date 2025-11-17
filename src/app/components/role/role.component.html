@@ -1,0 +1,195 @@
+<div class="roles-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>
+      <i class="fas fa-user-shield"></i>
+      Gestión de Roles
+    </h1>
+    <p>Administra los roles y permisos del sistema de manera eficiente</p>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="row">
+    <div class="col-xl-4 col-md-6">
+      <div class="stats-card primary">
+        <div class="stats-content">
+          <div class="stats-info">
+            <h3>{{listRole.length}}</h3>
+            <p>Total Roles</p>
+          </div>
+          <div class="stats-icon">
+            <i class="fas fa-user-shield"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="stats-card success">
+        <div class="stats-content">
+          <div class="stats-info">
+            <h3>{{getRolesActivos()}}</h3>
+            <p>Roles Activos</p>
+          </div>
+          <div class="stats-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="stats-card danger">
+        <div class="stats-content">
+          <div class="stats-info">
+            <h3>{{getRolesInactivos()}}</h3>
+            <p>Roles Inactivos</p>
+          </div>
+          <div class="stats-icon">
+            <i class="fas fa-times-circle"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Búsqueda -->
+  <div class="search-card">
+    <div class="row align-items-end">
+      <div class="col-md-8">
+        <label class="form-label">
+          <i class="fas fa-search"></i>
+          Buscar Rol por ID
+        </label>
+        <input 
+          type="number" 
+          class="form-control"
+          placeholder="Ingresa el ID del rol" 
+          [(ngModel)]="roleId" 
+          aria-label="ID del Rol">
+      </div>
+      <div class="col-md-4">
+        <button class="btn-search w-100" type="button" (click)="buscarRolePorId()">
+          <i class="fas fa-search me-2"></i>Buscar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de Acción -->
+  <div class="action-bar">
+    <button class="btn-minimal btn-success-minimal" data-bs-toggle="modal" data-bs-target="#exampleModal" (click)="newRol()">
+      <i class="fas fa-plus"></i>Nuevo Rol
+    </button>
+    <button class="btn-minimal btn-secondary-minimal" (click)="list()">
+      <i class="fas fa-sync-alt"></i>Actualizar
+    </button>
+  </div>
+
+  <!-- Tabla de Roles -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table table-minimal">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of listRole">
+            <td><strong>#{{item.id}}</strong></td>
+            <td><strong>{{item.nombre}}</strong></td>
+            <td>
+              <span [class]="item.estado ? 'badge-minimal badge-success-minimal' : 'badge-minimal badge-danger-minimal'">
+                <i [class]="item.estado ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+                {{item.estado ? 'Activo' : 'Inactivo'}}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button 
+                  type="button" 
+                  class="btn-action btn-edit" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#exampleModal" 
+                  (click)="selectItem(item)"
+                  title="Editar">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button 
+                  type="button" 
+                  class="btn-action btn-delete" 
+                  (click)="delete(item.id)"
+                  title="Eliminar">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para agregar/editar rol -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">
+          <i [class]="!isUpdate ? 'fas fa-plus-circle me-2' : 'fas fa-edit me-2'"></i>
+          {{!isUpdate ? 'Nuevo Rol' : 'Editar Rol'}}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="newRol()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="formRole">
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="fas fa-hashtag"></i>ID
+            </label>
+            <input type="text" class="form-control" formControlName="id" [readonly]="isUpdate">
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="fas fa-user-shield"></i>Nombre <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Administrador, Usuario">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="fas fa-toggle-on"></i>Estado
+            </label>
+            <select class="form-select" formControlName="estado">
+              <option [value]="true">Activo</option>
+              <option [value]="false">Inactivo</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>Cerrar
+        </button>
+        <button 
+          *ngIf="!isUpdate" 
+          type="button" 
+          class="btn btn-success" 
+          (click)="save()">
+          <i class="fas fa-save me-2"></i>Guardar
+        </button>
+        <button 
+          *ngIf="isUpdate" 
+          type="button" 
+          class="btn btn-warning" 
+          (click)="update()">
+          <i class="fas fa-sync-alt me-2"></i>Actualizar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
